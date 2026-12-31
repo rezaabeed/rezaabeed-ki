@@ -164,11 +164,14 @@ async function callProvider(p,key,msgs){
  if(!r.ok)throw new Error(p.name+' '+r.status);const j=await r.json();
  return j.choices[0].message.content}
 async function genImage(prompt){const k=keys();
- if(k.cloudflare){const [acc,tok]=k.cloudflare.split(':');
-  const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+acc+'/ai/run/@cf/black-forest-labs/flux-1-schnell',
+ if(k.cloudflare&&k.cloudflare.includes(':')){const [acc,tok]=k.cloudflare.split(':');
+  try{const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+acc+'/ai/run/@cf/black-forest-labs/flux-1-schnell',
    {method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({prompt})});
-  if(r.ok){const j=await r.json();bump('cloudflare');return 'data:image/png;base64,'+j.result.image}}
- throw new Error('Für Bilder Cloudflare-Schlüssel in den Einstellungen eintragen.')}
+  if(r.ok){const j=await r.json();if(j.result&&j.result.image){bump('cloudflare');return 'data:image/png;base64,'+j.result.image}}}catch(e){}}
+ const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&nologo=true&seed='+Math.floor(Math.random()*99999);
+ const r2=await fetch(url);if(!r2.ok)throw new Error('Bild konnte nicht erstellt werden ('+r2.status+'). Bitte noch einmal versuchen.');
+ const b=await r2.blob();bump('pollinations');
+ return await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})}
 async function liveContext(t){
  const need=/trading|fussball|nachrichten/.test(mode)||/طلا|بیت|خبر|فوتبال|هوا|هامبورگ|gold|bitcoin|nachricht|wetter|fußball|fussball/i.test(t);
  if(!need)return '';
