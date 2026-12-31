@@ -46,7 +46,7 @@ img.gen{max-width:100%;border-radius:16px;margin-top:8px}
 <button class="iconbtn" onclick="openSettings()" title="Einstellungen">⚙️</button></header>
 <nav class="modes" id="modes"></nav>
 <section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Kontingente</b>
-<button onclick="openSettings()" style="background:none;border:0;color:#ffb03d;font-weight:800;cursor:pointer">Alle ansehen ›</button></div>
+<button id="qToggle" onclick="toggleQuotas()" style="background:none;border:0;color:#ffb03d;font-weight:800;cursor:pointer">Alle ansehen ›</button></div>
 <div class="qgrid" id="quotas" style="margin-top:12px"></div>
 <p class="note" id="keyNote"></p></section>
 <main id="log"></main>
@@ -89,8 +89,12 @@ function bump(id){const u=used();u[id]=(u[id]||0)+1;localStorage.setItem('rk-use
 $('modes').innerHTML=MODES.map(([id,l])=>`<button data-m="${id}" onclick="setMode('${id}')">${l}</button>`).join('');
 function setMode(m){mode=m;document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
 setMode('chat');
+let qOpen=false;
+function toggleQuotas(){qOpen=!qOpen;$('qToggle').textContent=qOpen?'Weniger anzeigen ‹':'Alle ansehen ›';renderQuotas()}
 function renderQuotas(){const k=keys(),u=used();
- $('quotas').innerHTML=PROVIDERS.map(p=>{const on=!!k[p.id];const pct=on?Math.max(5,100-(u[p.id]||0)*2):0;
+ const sorted=[...PROVIDERS].sort((a,b)=>((k[b.id]?1:0)-(k[a.id]?1:0))||((u[a.id]||0)-(u[b.id]||0)));
+ const show=qOpen?sorted:sorted.slice(0,4);
+ $('quotas').innerHTML=show.map(p=>{const on=!!k[p.id];const pct=on?Math.max(5,100-(u[p.id]||0)*2):0;
   return `<div class="q"><b>${p.name}</b><div class="bar"><i style="width:${pct}%"></i></div><span class="${on?'ok':'no'}">${on?'Heute noch verfügbar · '+(u[p.id]||0)+' genutzt':'Schlüssel fehlt'}</span></div>`}).join('');
  const n=PROVIDERS.filter(p=>k[p.id]).length;
  $('keyNote').textContent=n? n+' von 10 Quellen verbunden. Auto-Modell wechselt bei vollem Kontingent selbst weiter.'
