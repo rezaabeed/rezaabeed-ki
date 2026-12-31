@@ -161,7 +161,7 @@ body.rk-dark .modelChips button.on{background:linear-gradient(135deg,#ffb03d,#ff
 <section class="hero" aria-label="Rezaabeed KI Start">
 <div class="sun"></div><span class="bird">⌒⌒</span><span class="bird bird2">⌒⌒</span>
 <div class="trees"><span>🌲</span><span>🌳</span></div><div class="house">🏡</div>
-<div class="place">☀️ Hamburg</div>
+<div class="place" id="heroPlace">☀️ Hamburg</div><div class="place" id="heroClock" style="left:auto;right:16px;top:16px;font-size:12px"></div>
 <div class="chart"><b>KI-Kontingent</b><svg viewBox="0 0 100 32" preserveAspectRatio="none"><path d="M2 26 C18 24 24 12 38 15 S62 26 76 12 92 8 98 4"/></svg></div>
 </section>
 <nav class="modes" id="modes"></nav>
@@ -401,4 +401,13 @@ setInterval(()=>{if(localStorage.getItem('rk-bg-auto'))applyAutoBg()},600000);
 function tickClock(){const n=new Date();const el=document.getElementById('clock');if(!el)return;
  el.textContent=n.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Berlin'})+' · '+n.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'})+' Hamburg'}
 tickClock();setInterval(tickClock,30000);
+function heroTime(){const h=new Date().getHours();const hero=document.querySelector('.hero');if(!hero)return;
+ const sun=hero.querySelector('.sun'),place=document.getElementById('heroPlace'),hc=document.getElementById('heroClock');const n=new Date();
+ if(hc)hc.textContent=n.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Berlin'})+' · '+n.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'});
+ if(h>=6&&h<11){hero.style.background='linear-gradient(#ffe1bd,#ffd2a3 58%,#cfe5bd)';if(place)place.textContent='🌅 Hamburg'}
+ else if(h>=11&&h<17){hero.style.background='linear-gradient(#bfe3ff,#dff3ff 55%,#cfe5bd)';if(place)place.textContent='☀️ Hamburg'}
+ else if(h>=17&&h<21){hero.style.background='linear-gradient(#ffb59d,#ff8c69 55%,#7c5a8a)';if(place)place.textContent='🌇 Hamburg'}
+ else{hero.style.background='linear-gradient(#0b1e4b,#16306e 55%,#0a2e2a)';if(place)place.textContent='🌙 Hamburg';if(sun){sun.style.background='#f5f3ce';sun.style.boxShadow='0 0 34px #fff8c9'}}
+}
+heroTime();setInterval(heroTime,300000);
 </script></body></html>
