@@ -28,7 +28,7 @@ h1{margin:0;font-size:26px}.dot{color:#22c55e}.sub{color:#a9c3f5;font-size:13px}
 .tools{display:flex;gap:7px;margin-top:9px}.tools button{background:rgba(255,255,255,.09);border:1px solid rgba(120,170,255,.3);color:#fff;border-radius:11px;padding:6px 11px;cursor:pointer;font-weight:700}
 .bar2{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(2,12,40,.92) 35%)}
 .inbox{max-width:760px;margin:0 auto;display:flex;gap:9px;align-items:flex-end}
-textarea{flex:1;resize:none;max-height:130px;padding:15px 17px;border-radius:24px;border:1px solid rgba(120,170,255,.4);background:rgba(4,20,61,.92);color:#fff;font:inherit}
+textarea{flex:1;resize:none;max-height:170px;min-height:46px;line-height:1.5;padding:15px 17px;border-radius:24px;border:1px solid rgba(120,170,255,.4);background:rgba(4,20,61,.92);color:#fff;font:inherit}
 textarea::placeholder{color:#a9c3f5}
 .round{width:54px;height:54px;flex:0 0 54px;border-radius:50%;border:1px solid rgba(120,170,255,.4);background:rgba(8,32,84,.9);color:#fff;font-size:21px;cursor:pointer}
 .send{background:linear-gradient(135deg,#ffb03d,#f97316);border:0;box-shadow:0 8px 22px rgba(249,115,22,.5)}
@@ -91,8 +91,8 @@ textarea{background:transparent;border:0;padding:13px 8px}
 <script>
 const MODES=[['chat','💬 Chat'],['code','</> Code'],['bild','🖼 Bild'],['datei','📄 Datei'],['trading','📈 Trading'],['fussball','⚽ Fußball'],['news','📰 Nachrichten']];
 const PROVIDERS=[
-{id:'gemini',name:'Gemini',kind:'gemini',model:'gemini-flash-latest',hint:'Google AI Studio'},
 {id:'groq',name:'Groq',kind:'oai',url:'https://api.groq.com/openai/v1/chat/completions',model:'llama-3.3-70b-versatile',hint:'console.groq.com'},
+{id:'gemini',name:'Gemini',kind:'gemini',model:'gemini-flash-latest',hint:'Google AI Studio'},
 {id:'openrouter',name:'OpenRouter',kind:'oai',url:'https://openrouter.ai/api/v1/chat/completions',model:'deepseek/deepseek-chat-v3-0324:free',hint:'openrouter.ai'},
 {id:'cloudflare',name:'Cloudflare',kind:'cf',model:'@cf/meta/llama-3.3-70b-instruct-fp8-fast',hint:'Account-ID:Token'},
 {id:'mistral',name:'Mistral',kind:'oai',url:'https://api.mistral.ai/v1/chat/completions',model:'mistral-small-latest',hint:'console.mistral.ai'},
@@ -159,7 +159,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
  if(f.type.startsWith('image/')){const r=new FileReader();r.onload=()=>{attach={type:'image',data:r.result,name:f.name};bub('me','🖼 '+f.name)};r.readAsDataURL(f)}
  else{const t=await f.text().catch(()=> '');attach={type:'text',data:t.slice(0,60000),name:f.name};bub('me','📄 '+f.name+' ('+Math.round(f.size/1024)+' KB)')}};
 function sysText(m){const now=new Date();const d=now.toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Berlin'});const t=now.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'});let sh='';try{sh=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(now)}catch(e){}
- const prof=localStorage.getItem('rk-profile')||'Der Nutzer heißt Rezaabeed, wohnt in Hamburg, spricht Persisch, arbeitet Nachtschicht, interessiert sich für Gold, Bitcoin, Fußball und Nachrichten aus Deutschland und Iran. Alle Zeiten immer Hamburger Zeit.';return prof+' Aktuelles Datum: '+d+' ('+sh+'), Uhrzeit '+t+' in Hamburg. Nutze dieses Datum immer und sage nie, du kennst das Datum nicht. '+SYS[m]}
+ const prof=localStorage.getItem('rk-profile')||'Der Nutzer heißt Rezaabeed, wohnt in Hamburg, spricht Persisch, arbeitet Nachtschicht, interessiert sich für Gold, Bitcoin, Fußball und Nachrichten aus Deutschland und Iran. Alle Zeiten immer Hamburger Zeit.';return prof+' Antworte IMMER in derselben Sprache wie die letzte Nachricht des Nutzers: Persisch auf Persisch, Deutsch auf Deutsch, Englisch auf Englisch. Aktuelles Datum: '+d+' ('+sh+'), Uhrzeit '+t+' in Hamburg. Nutze dieses Datum immer und sage nie, du kennst das Datum nicht. '+SYS[m]}
 const SYS={chat:'Du bist Rezaabeed KI, ein freundlicher Assistent. Antworte in der Sprache des Nutzers, einfach und klar.',
 code:'Du bist ein starker Programmierer. Antworte in der Sprache des Nutzers, mit fertigem Code und kurzer Erklärung.',
 bild:'Beschreibe kurz, welches Bild erstellt wird, in der Sprache des Nutzers.',
@@ -228,7 +228,7 @@ async function send(){const q=$('q');let t=q.value.trim();if(!t&&!attach)return;
    catch(e){lastErr=e}}
   throw lastErr;
  }catch(e){wait.remove();bub('ai','⚠️ '+e.message)}}
-$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('q').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,170)+'px'});$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
 renderQuotas();
 bub('ai','سلام رضا 👋 من Rezaabeed KI هستم. فارسی حرف بزن یا بنویس؛ کد، عکس، فایل، تریدینگ، فوتبال و خبر هم می‌توانم. اول در ⚙️ یک کلید رایگان وصل کن.');
 </script></body></html>
