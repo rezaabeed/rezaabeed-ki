@@ -310,7 +310,8 @@ datei:'Analysiere die Datei und antworte in der Sprache des Nutzers, einfach und
 trading:'Trading-Assistent für Gold und Bitcoin. Keine Gewinnversprechen. Risiko immer nennen. Sprache des Nutzers.',
 fussball:'Fußball-Assistent. Sprache des Nutzers. Keine erfundenen Live-Ergebnisse.',
 news:'Nachrichten-Assistent. Sprache des Nutzers. Keine erfundenen aktuellen Meldungen.'};
-async function callProvider(p,key,msgs,onTok){
+async function callProvider(p,key,msgs,onTok){try{return await callProvider1(p,key,msgs,onTok)}catch(e){if(/503|429|500/.test(e.message)){await new Promise(r=>setTimeout(r,2500));return callProvider1(p,key,msgs,onTok)}throw e}}
+async function callProvider1(p,key,msgs,onTok){
  if(p.kind==='gemini'){
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+p.model+':generateContent?key='+encodeURIComponent(key),
    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sysText(mode)}]},
