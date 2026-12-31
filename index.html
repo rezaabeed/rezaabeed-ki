@@ -82,7 +82,7 @@ textarea{background:transparent;border:0;padding:13px 8px}
 <dialog id="set"><h2 style="margin-top:0">Einstellungen</h2>
 <p class="note">Schlüssel bleiben nur auf diesem Handy. Nichts wird gekauft. Leere Felder werden übersprungen.</p>
 <div id="keyFields"></div>
-<label>Modellwahl</label><select id="modelSel"><option value="auto">Auto-Modell (empfohlen)</option></select>
+<label>Mein Profil (wird immer erinnert)</label><textarea id="profileText" rows="4" style="width:100%"></textarea><label>Modellwahl</label><select id="modelSel"><option value="auto">Auto-Modell (empfohlen)</option></select>
 <button class="primary" onclick="saveSettings()">Speichern</button>
 <button class="ghost" onclick="document.getElementById('set').close()">Schließen</button>
 <button class="ghost" onclick="exportKeys()">Schlüssel übertragen (Code erstellen)</button>
@@ -131,11 +131,11 @@ function speak(btn){const t=btn.closest('.bub').innerText.replace('Rezaabeed KI'
  const u=new SpeechSynthesisUtterance(t);u.lang=/[\u0600-\u06FF]/.test(t)?'fa-IR':'de-DE';speechSynthesis.cancel();speechSynthesis.speak(u)}
 function clearChat(){history=[];$('log').innerHTML='';bub('ai','Verlauf gelöscht. Womit kann ich helfen?')}
 function openSettings(){const k=keys();
- $('keyFields').innerHTML=PROVIDERS.map(p=>`<label>${p.name} <span>${p.hint}</span></label><input id="k-${p.id}" type="password" value="${k[p.id]||''}" placeholder="API-Schlüssel">`).join('');
+ $('profileText').value=localStorage.getItem('rk-profile')||'Der Nutzer heißt Rezaabeed, wohnt in Hamburg, spricht Persisch, arbeitet Nachtschicht, interessiert sich für Gold, Bitcoin, Fußball und Nachrichten aus Deutschland und Iran. Alle Zeiten immer Hamburger Zeit.';$('keyFields').innerHTML=PROVIDERS.map(p=>`<label>${p.name} <span>${p.hint}</span></label><input id="k-${p.id}" type="password" value="${k[p.id]||''}" placeholder="API-Schlüssel">`).join('');
  $('modelSel').innerHTML='<option value="auto">Auto-Modell (empfohlen)</option>'+PROVIDERS.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
  $('modelSel').value=localStorage.getItem('rk-model')||'auto';
  $('set').showModal()}
-function saveSettings(){const k={};PROVIDERS.forEach(p=>{const v=$('k-'+p.id).value.trim();if(v)k[p.id]=v});
+function saveSettings(){localStorage.setItem('rk-profile',$('profileText').value.trim());const k={};PROVIDERS.forEach(p=>{const v=$('k-'+p.id).value.trim();if(v)k[p.id]=v});
  localStorage.setItem('rk-keys',JSON.stringify(k));localStorage.setItem('rk-model',$('modelSel').value);
  $('set').close();renderQuotas();bub('ai','Gespeichert. '+Object.keys(k).length+' Quellen sind verbunden.')}
 function exportKeys(){const code=btoa(unescape(encodeURIComponent(JSON.stringify(keys()))));
@@ -159,7 +159,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
  if(f.type.startsWith('image/')){const r=new FileReader();r.onload=()=>{attach={type:'image',data:r.result,name:f.name};bub('me','🖼 '+f.name)};r.readAsDataURL(f)}
  else{const t=await f.text().catch(()=> '');attach={type:'text',data:t.slice(0,60000),name:f.name};bub('me','📄 '+f.name+' ('+Math.round(f.size/1024)+' KB)')}};
 function sysText(m){const now=new Date();const d=now.toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Berlin'});const t=now.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'});let sh='';try{sh=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(now)}catch(e){}
- return 'Aktuelles Datum: '+d+' ('+sh+'), Uhrzeit '+t+' in Hamburg. Nutze dieses Datum immer und sage nie, du kennst das Datum nicht. '+SYS[m]}
+ const prof=localStorage.getItem('rk-profile')||'Der Nutzer heißt Rezaabeed, wohnt in Hamburg, spricht Persisch, arbeitet Nachtschicht, interessiert sich für Gold, Bitcoin, Fußball und Nachrichten aus Deutschland und Iran. Alle Zeiten immer Hamburger Zeit.';return prof+' Aktuelles Datum: '+d+' ('+sh+'), Uhrzeit '+t+' in Hamburg. Nutze dieses Datum immer und sage nie, du kennst das Datum nicht. '+SYS[m]}
 const SYS={chat:'Du bist Rezaabeed KI, ein freundlicher Assistent. Antworte in der Sprache des Nutzers, einfach und klar.',
 code:'Du bist ein starker Programmierer. Antworte in der Sprache des Nutzers, mit fertigem Code und kurzer Erklärung.',
 bild:'Beschreibe kurz, welches Bild erstellt wird, in der Sprache des Nutzers.',
@@ -213,7 +213,7 @@ async function send(){const q=$('q');let t=q.value.trim();if(!t&&!attach)return;
  bub('me',t||attach.name);q.value='';
  let content=t;
  if(attach&&attach.type==='text')content=t+'\n\nDatei '+attach.name+':\n'+attach.data;
- content+=await liveContext(t);history.push({role:'user',content});history=history.slice(-20);
+ content+=await liveContext(t);history.push({role:'user',content});history=history.slice(-12);
  const wait=bub('ai','…');
  try{
   if(mode==='bild'){const img=await genImage(t);wait.remove();bub('ai','Bild erstellt:',img);attach=null;return}
