@@ -169,11 +169,27 @@ async function genImage(prompt){const k=keys();
    {method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({prompt})});
   if(r.ok){const j=await r.json();bump('cloudflare');return 'data:image/png;base64,'+j.result.image}}
  throw new Error('Für Bilder Cloudflare-Schlüssel in den Einstellungen eintragen.')}
+async function liveContext(t){
+ const need=/trading|fussball|nachrichten/.test(mode)||/طلا|بیت|خبر|فوتبال|هوا|هامبورگ|gold|bitcoin|nachricht|wetter|fußball|fussball/i.test(t);
+ if(!need)return '';
+ const parts=[];
+ const get=async(u)=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+ const jobs=[
+  get('https://api.gold-api.com/price/XAU').then(d=>parts.push('Goldpreis live: '+d.price+' USD')).catch(()=>{}),
+  get('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true').then(d=>parts.push('Bitcoin live: '+d.bitcoin.usd+' USD, 24h '+d.bitcoin.usd_24h_change.toFixed(2)+'%')).catch(()=>{}),
+  get('https://api.open-meteo.com/v1/forecast?latitude=53.55&longitude=9.99&current=temperature_2m,weather_code&timezone=Europe%2FBerlin').then(d=>parts.push('Wetter Hamburg jetzt: '+d.current.temperature_2m+'°C')).catch(()=>{}),
+  get('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://www.tagesschau.de/xml/rss2/')).then(d=>parts.push('Aktuelle Nachrichten Deutschland: '+d.items.slice(0,5).map(i=>i.title).join(' | '))).catch(()=>{}),
+  get('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://feeds.bbci.co.uk/persian/rss.xml')).then(d=>parts.push('Aktuelle Nachrichten Iran/Persisch: '+d.items.slice(0,5).map(i=>i.title).join(' | '))).catch(()=>{}),
+  get('https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id=4331').then(d=>parts.push('Nächste Bundesliga-Spiele: '+(d.events||[]).slice(0,5).map(e=>e.strEvent+' '+e.dateEvent).join(' | '))).catch(()=>{})
+ ];
+ await Promise.race([Promise.all(jobs),new Promise(r=>setTimeout(r,6000))]);
+ return parts.length?'\n\n[LIVE-DATEN, nutze nur diese echten Daten und erfinde nichts dazu: '+parts.join(' ;; ')+']':'';
+}
 async function send(){const q=$('q');let t=q.value.trim();if(!t&&!attach)return;
  bub('me',t||attach.name);q.value='';
  let content=t;
  if(attach&&attach.type==='text')content=t+'\n\nDatei '+attach.name+':\n'+attach.data;
- history.push({role:'user',content});history=history.slice(-20);
+ content+=await liveContext(t);history.push({role:'user',content});history=history.slice(-20);
  const wait=bub('ai','…');
  try{
   if(mode==='bild'){const img=await genImage(t);wait.remove();bub('ai','Bild erstellt:',img);attach=null;return}
