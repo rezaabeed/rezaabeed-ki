@@ -76,11 +76,11 @@ const PROVIDERS=[
 {id:'openrouter',name:'OpenRouter',kind:'oai',url:'https://openrouter.ai/api/v1/chat/completions',model:'deepseek/deepseek-chat-v3-0324:free',hint:'openrouter.ai'},
 {id:'cloudflare',name:'Cloudflare',kind:'cf',model:'@cf/meta/llama-3.3-70b-instruct-fp8-fast',hint:'Account-ID:Token'},
 {id:'mistral',name:'Mistral',kind:'oai',url:'https://api.mistral.ai/v1/chat/completions',model:'mistral-small-latest',hint:'console.mistral.ai'},
-{id:'pollinations',name:'Pollinations',kind:'oai',url:'https://text.pollinations.ai/openai',model:'openai',hint:'ohne Schlüssel: einfach eintragen'},
 {id:'github',name:'GitHub Models',kind:'oai',url:'https://models.github.ai/inference/chat/completions',model:'openai/gpt-4o-mini',hint:'github.com Token'},
 {id:'zai',name:'Z.AI',kind:'oai',url:'https://api.z.ai/api/paas/v4/chat/completions',model:'glm-4.5-flash',hint:'z.ai'},
 {id:'cohere',name:'Cohere',kind:'oai',url:'https://api.cohere.com/compatibility/v1/chat/completions',model:'command-r7b-12-2024',hint:'dashboard.cohere.com'},
-{id:'nvidia',name:'NVIDIA',kind:'oai',url:'https://integrate.api.nvidia.com/v1/chat/completions',model:'meta/llama-3.3-70b-instruct',hint:'build.nvidia.com'}];
+{id:'nvidia',name:'NVIDIA',kind:'oai',url:'https://integrate.api.nvidia.com/v1/chat/completions',model:'meta/llama-3.3-70b-instruct',hint:'build.nvidia.com'},
+{id:'pollinations',name:'Pollinations',kind:'oai',url:'https://text.pollinations.ai/openai',model:'openai',hint:'ohne Schlüssel: einfach eintragen'}];
 let mode='chat',history=[],attach=null;
 const $=id=>document.getElementById(id);
 const keys=()=>{try{return JSON.parse(localStorage.getItem('rk-keys')||'{}')}catch(e){return{}}};
