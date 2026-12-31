@@ -139,6 +139,21 @@ body.rk-dark input,body.rk-dark select,body.rk-dark #profileText{background:rgba
 body.rk-dark .ghost{background:rgba(255,255,255,.10);color:#fff}
 @media(max-width:560px){.hero{height:150px}.hero .house{font-size:82px}.hero .chart{display:none}h1{font-size:23px}.wrap{padding-inline:12px}}
 
+/* Modellwahl auf der Startseite */
+.modelCard{background:#fff;border-radius:28px;padding:16px 17px;margin-bottom:14px;box-shadow:0 12px 30px rgba(70,55,30,.08)}
+body.rk-dark .modelCard{background:rgba(255,255,255,.08)}
+.modelHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modelHead b{font-size:17px}.modelNow{background:#dff5e7;color:#159947;border-radius:99px;padding:6px 11px;font-weight:850;font-size:12px;white-space:nowrap}
+.modelChips{display:flex;gap:8px;overflow-x:auto;padding:13px 2px 4px;scrollbar-width:none}
+.modelChips button{flex:0 0 auto;border:2px solid transparent;background:#f6f3ee;color:#171717;border-radius:99px;padding:10px 15px;font:inherit;font-weight:850;cursor:pointer;transition:.2s}
+.modelChips button:hover{transform:translateY(-2px)}
+.modelChips button.on{background:linear-gradient(135deg,#ffb03d,#ff6a1a);color:#fff;border-color:#ff6a1a;box-shadow:0 8px 20px rgba(255,106,26,.35)}
+.modelChips button.noKey{opacity:.55}
+.modelChips .dotOk{color:#22c55e}.modelChips button.on .dotOk{color:#fff}
+.modelChips .dotNo{color:#b8b8b8}
+body.rk-dark .modelChips button{background:rgba(255,255,255,.10);color:#f4f7ff}
+body.rk-dark .modelChips button.on{background:linear-gradient(135deg,#ffb03d,#ff6a1a);color:#fff}
+
 </style></head><body><div class="wrap">
 <header><div class="logo">R</div><div><h1>Rezaabeed KI</h1><div class="sub"><span class="dot">●</span> Auto-Modell aktiv</div></div>
 <button class="iconbtn" onclick="clearChat()" title="Verlauf löschen">🗑</button>
@@ -150,6 +165,9 @@ body.rk-dark .ghost{background:rgba(255,255,255,.10);color:#fff}
 <div class="chart"><b>KI-Kontingent</b><svg viewBox="0 0 100 32" preserveAspectRatio="none"><path d="M2 26 C18 24 24 12 38 15 S62 26 76 12 92 8 98 4"/></svg></div>
 </section>
 <nav class="modes" id="modes"></nav>
+<section class="modelCard"><div class="modelHead"><b>🤖 Modell wählen</b><span class="modelNow" id="modelNow">⚡ Auto</span></div>
+<div class="modelChips" id="modelChips"></div>
+<p class="note" style="margin:8px 0 0">Tippe ein Modell an. ● grün = bereit, ● grau = Schlüssel fehlt (antippen öffnet Profil).</p></section>
 <section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Kontingente</b>
 <button id="qToggle" onclick="toggleQuotas()" style="background:none;border:0;color:#ffb03d;font-weight:800;cursor:pointer">Alle ansehen ›</button></div>
 <div class="qgrid" id="quotas" style="margin-top:12px"></div>
@@ -213,6 +231,15 @@ function setMode(m){mode=m;document.querySelectorAll('#modes button').forEach(b=
 setMode('chat');
 let qOpen=false;
 function toggleQuotas(){qOpen=!qOpen;$('qToggle').textContent=qOpen?'Weniger anzeigen ‹':'Alle ansehen ›';renderQuotas()}
+
+function renderModels(){const k=keys(),sel=localStorage.getItem('rk-model')||'auto';
+ const items=[['auto','⚡ Auto',true],...PROVIDERS.map(p=>[p.id,p.name,!!k[p.id]||p.id==='pollinations'])];
+ $('modelChips').innerHTML=items.map(([id,name,ready])=>`<button type="button" class="${sel===id?'on':''} ${ready?'':'noKey'}" onclick="pickModel('${id}',${ready})"><span class="${ready?'dotOk':'dotNo'}">●</span> ${name}</button>`).join('');
+ const cur=items.find(x=>x[0]===sel);$('modelNow').textContent=cur?cur[1]:'⚡ Auto'}
+function pickModel(id,ready){if(!ready){openSettings();return}
+ localStorage.setItem('rk-model',id);renderModels();
+ const p=PROVIDERS.find(x=>x.id===id);
+ bub('ai',id==='auto'?'⚡ Auto-Modell aktiv. Ich wähle selbst die beste freie Quelle.':'🤖 Modell gewählt: '+(p?p.name:id)+'. Ab jetzt antworte ich zuerst mit diesem Modell.')}
 function renderQuotas(){const k=keys(),u=used();
  const sorted=[...PROVIDERS].sort((a,b)=>((k[b.id]?1:0)-(k[a.id]?1:0))||((u[a.id]||0)-(u[b.id]||0)));
  const show=qOpen?sorted:sorted.slice(0,4);
@@ -246,7 +273,7 @@ function saveSettings(){localStorage.setItem('rk-name',$('displayName').value.tr
  localStorage.setItem('rk-answer-lang',$('answerLang').value);
  localStorage.setItem('rk-profile',$('profileText').value.trim());const k={};PROVIDERS.forEach(p=>{const v=$('k-'+p.id).value.trim();if(v)k[p.id]=v});
  localStorage.setItem('rk-keys',JSON.stringify(k));localStorage.setItem('rk-model',$('modelSel').value);
- $('set').close();renderQuotas();bub('ai','Gespeichert. '+Object.keys(k).length+' Quellen sind verbunden.')}
+ $('set').close();renderModels();renderQuotas();bub('ai','Gespeichert. '+Object.keys(k).length+' Quellen sind verbunden.')}
 function exportKeys(){const code=btoa(unescape(encodeURIComponent(JSON.stringify(keys()))));
  prompt('Diesen Code kopieren und auf dem anderen Handy einfügen:',code)}
 function importKeys(){const code=prompt('Code hier einfügen:');if(!code)return;
@@ -339,8 +366,9 @@ async function send(){const q=$('q');let t=q.value.trim();if(!t&&!attach)return;
   const k=keys(),sel=localStorage.getItem('rk-model')||'auto';
   let list=PROVIDERS.filter(p=>k[p.id]&&p.id!=='pollinations');
   if(sel!=='auto')list=list.filter(p=>p.id===sel).concat(list.filter(p=>p.id!==sel));
-  if(mode==='code')list.sort((a,b)=>(a.id==='openrouter'?-1:0)-(b.id==='openrouter'?-1:0));
-  list.push(PROVIDERS.find(p=>p.id==='pollinations'));
+  if(mode==='code'&&sel==='auto')list.sort((a,b)=>(a.id==='openrouter'?-1:0)-(b.id==='openrouter'?-1:0));
+  const pol=PROVIDERS.find(p=>p.id==='pollinations');
+  if(sel==='pollinations')list=[pol,...list];else list.push(pol);
   const errs=[];
   for(const p of list){try{const ans=await callProvider(p,k[p.id]||'free',history,txt=>{wait.childNodes[1].textContent=txt;window.scrollTo({top:document.body.scrollHeight})});bump(p.id);
     wait.remove();bub('ai',ans);history.push({role:'assistant',content:ans});attach=null;return}
@@ -353,5 +381,5 @@ function setBg(bg,dark,btn){document.documentElement.style.setProperty('--rk-bg'
  localStorage.setItem('rk-bg',bg);localStorage.setItem('rk-bg-dark',dark?'1':'0');
  document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===btn||x.dataset.bg===bg))}
 function initBg(){const bg=localStorage.getItem('rk-bg');if(bg)setBg(bg,localStorage.getItem('rk-bg-dark')==='1',null)}
-initBg();renderQuotas();
+initBg();renderModels();renderQuotas();
 </script></body></html>
