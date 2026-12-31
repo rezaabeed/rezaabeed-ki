@@ -372,13 +372,13 @@ async function send(){const q=$('q');let t=q.value.trim();if(!t&&!attach)return;
   if(mode==='bild'||/عکس|تصویر|bild|image|foto/i.test(t)){const img=await genImage(t);wait.remove();bub('ai','Bild erstellt:',img);attach=null;return}
   const k=keys(),sel=localStorage.getItem('rk-model')||'auto';
   let list=PROVIDERS.filter(p=>k[p.id]&&p.id!=='pollinations');
-  if(sel!=='auto')list=list.filter(p=>p.id===sel).concat(list.filter(p=>p.id!==sel));
+  if(sel!=='auto'&&sel!=='pollinations')list=list.filter(p=>p.id===sel);
   if(mode==='code'&&sel==='auto')list.sort((a,b)=>(a.id==='openrouter'?-1:0)-(b.id==='openrouter'?-1:0));
   const pol=PROVIDERS.find(p=>p.id==='pollinations');
-  if(sel==='pollinations')list=[pol,...list];else list.push(pol);
+  if(sel==='pollinations')list=[pol];else if(sel==='auto')list.push(pol);
   const errs=[];
   for(const p of list){try{const ans=await callProvider(p,k[p.id]||'free',history,txt=>{wait.childNodes[1].textContent=txt;window.scrollTo({top:document.body.scrollHeight})});bump(p.id);
-    wait.remove();bub('ai',ans);history.push({role:'assistant',content:ans});attach=null;return}
+    wait.remove();const _b=bub('ai',ans);_b.querySelector('.who').textContent='Rezaabeed KI · '+p.name;history.push({role:'assistant',content:ans});attach=null;return}
    catch(e){errs.push(e.message)}}
   throw new Error('Keine Quelle hat geantwortet:\n• '+errs.join('\n• ')+'\n\nPrüfe den Schlüssel unter 👤 Profil & Einstellungen und ob er zum richtigen Anbieter gehört.');
  }catch(e){wait.remove();bub('ai','⚠️ '+e.message)}}
