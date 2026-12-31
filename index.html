@@ -65,6 +65,8 @@ img.gen{max-width:100%;border-radius:16px;margin-top:8px}
 <label>Modellwahl</label><select id="modelSel"><option value="auto">Auto-Modell (empfohlen)</option></select>
 <button class="primary" onclick="saveSettings()">Speichern</button>
 <button class="ghost" onclick="document.getElementById('set').close()">Schließen</button>
+<button class="ghost" onclick="exportKeys()">Schlüssel übertragen (Code erstellen)</button>
+<button class="ghost" onclick="importKeys()">Schlüssel einfügen (Code eingeben)</button>
 <button class="ghost" onclick="clearChat()">Verlauf löschen</button></dialog>
 <script>
 const MODES=[['chat','💬 Chat'],['code','</> Code'],['bild','🖼 Bild'],['datei','📄 Datei'],['trading','📈 Trading'],['fussball','⚽ Fußball'],['news','📰 Nachrichten']];
@@ -112,6 +114,13 @@ function openSettings(){const k=keys();
 function saveSettings(){const k={};PROVIDERS.forEach(p=>{const v=$('k-'+p.id).value.trim();if(v)k[p.id]=v});
  localStorage.setItem('rk-keys',JSON.stringify(k));localStorage.setItem('rk-model',$('modelSel').value);
  $('set').close();renderQuotas();bub('ai','Gespeichert. '+Object.keys(k).length+' Quellen sind verbunden.')}
+function exportKeys(){const code=btoa(unescape(encodeURIComponent(JSON.stringify(keys()))));
+ prompt('Diesen Code kopieren und auf dem anderen Handy einfügen:',code)}
+function importKeys(){const code=prompt('Code hier einfügen:');if(!code)return;
+ try{const k=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+ localStorage.setItem('rk-keys',JSON.stringify(k));renderQuotas();
+ bub('ai','Schlüssel übernommen: '+Object.keys(k).length+' Quellen verbunden.')}
+ catch(e){bub('ai','⚠️ Code falsch. Bitte neu kopieren.')}}
 function mic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){bub('ai','Mikrofon geht in diesem Browser nicht. Bitte schreiben.');return}
  const r=new SR();r.lang=document.getElementById('micLang').value;r.continuous=true;r.interimResults=true;
