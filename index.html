@@ -20,7 +20,7 @@ h1{margin:0;font-size:26px}.dot{color:#22c55e}.sub{color:#a9c3f5;font-size:13px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb03d,#f97316);border-radius:99px}
 .q span{color:#a9c3f5;font-size:12px}.ok{color:#4ade80!important}.no{color:#fca5a5!important}
 #log{display:flex;flex-direction:column;gap:11px}
-.bub{max-width:88%;padding:13px 16px;border-radius:21px;line-height:1.75;white-space:pre-wrap;word-break:break-word;animation:in .25s ease both}
+.bub{direction:auto;unicode-bidi:plaintext;text-align:start;max-width:88%;padding:13px 16px;border-radius:21px;line-height:1.75;white-space:pre-wrap;word-break:break-word;animation:in .25s ease both}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
 .me{align-self:flex-end;background:linear-gradient(135deg,#ffb03d,#f97316);color:#fff;border-bottom-right-radius:7px}
 .ai{align-self:flex-start;background:rgba(8,32,84,.85);border:1px solid rgba(120,170,255,.3);border-bottom-left-radius:7px}
@@ -180,7 +180,7 @@ async function callProvider(p,key,msgs,onTok){
     body:JSON.stringify({messages:[{role:'system',content:sysText(mode)},...msgs]})});
   if(!r.ok)throw new Error(p.name+' '+r.status);const j=await r.json();return j.result.response}
  const r=await fetch(p.url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},
-  body:JSON.stringify({model:p.model,stream:true,messages:[{role:'system',content:sysText(mode)},...msgs]})});
+  body:JSON.stringify({model:(p.id==='groq'&&mode!=='code')?'llama-3.1-8b-instant':p.model,stream:true,messages:[{role:'system',content:sysText(mode)},...msgs]})});
  if(!r.ok)throw new Error(p.name+' '+r.status);
  if(!r.body||!r.body.getReader){const j=await r.json();return j.choices[0].message.content}
  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',out='';
@@ -212,7 +212,7 @@ async function liveContext(t){if(Date.now()-liveCache.at<300000&&liveCache.text)
   get('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://feeds.bbci.co.uk/persian/rss.xml')).then(d=>parts.push('Aktuelle Nachrichten Iran/Persisch: '+d.items.slice(0,5).map(i=>i.title).join(' | '))).catch(()=>{}),
   get('https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id=4331').then(d=>parts.push('Nächste Bundesliga-Spiele: '+(d.events||[]).slice(0,5).map(e=>e.strEvent+' '+e.dateEvent).join(' | '))).catch(()=>{})
  ];
- await Promise.race([Promise.all(jobs),new Promise(r=>setTimeout(r,3500))]);
+ await Promise.race([Promise.all(jobs),new Promise(r=>setTimeout(r,2000))]);
  const out=parts.length?'\n\n[LIVE-DATEN, nutze nur diese echten Daten und erfinde nichts dazu: '+parts.join(' ;; ')+']':'';liveCache={at:Date.now(),text:out};return out;
 }
 async function send(){const q=$('q');let t=q.value.trim();if(!t&&!attach)return;
