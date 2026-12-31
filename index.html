@@ -90,7 +90,7 @@ $('modes').innerHTML=MODES.map(([id,l])=>`<button data-m="${id}" onclick="setMod
 function setMode(m){mode=m;document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
 setMode('chat');
 function renderQuotas(){const k=keys(),u=used();
- $('quotas').innerHTML=PROVIDERS.slice(0,4).map(p=>{const on=!!k[p.id];const pct=on?Math.max(5,100-(u[p.id]||0)*2):0;
+ $('quotas').innerHTML=PROVIDERS.map(p=>{const on=!!k[p.id];const pct=on?Math.max(5,100-(u[p.id]||0)*2):0;
   return `<div class="q"><b>${p.name}</b><div class="bar"><i style="width:${pct}%"></i></div><span class="${on?'ok':'no'}">${on?'Heute noch verfügbar · '+(u[p.id]||0)+' genutzt':'Schlüssel fehlt'}</span></div>`}).join('');
  const n=PROVIDERS.filter(p=>k[p.id]).length;
  $('keyNote').textContent=n? n+' von 10 Quellen verbunden. Auto-Modell wechselt bei vollem Kontingent selbst weiter.'
