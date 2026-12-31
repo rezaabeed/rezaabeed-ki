@@ -362,6 +362,11 @@ async function liveContext(t){if(Date.now()-liveCache.at<300000&&liveCache.text)
  await Promise.race([Promise.all(jobs),new Promise(r=>setTimeout(r,2000))]);
  const out=parts.length?'\n\n[LIVE-DATEN, nutze nur diese echten Daten und erfinde nichts dazu: '+parts.join(' ;; ')+']':'';liveCache={at:Date.now(),text:out};return out;
 }
+async function testAll(){const out=$('testOut');out.textContent='Teste …';const k=keys();let lines=[];
+ for(const p of PROVIDERS){if(!k[p.id]&&p.id!=='pollinations'){lines.push('⚪ '+p.name+': kein Schlüssel');out.textContent=lines.join('\n');continue}
+  try{const a=await callProvider(p,k[p.id]||'free',[{role:'user',content:'Sage nur: OK'}]);lines.push('✅ '+p.name+': '+(a||'').slice(0,30))}
+  catch(e){lines.push('❌ '+p.name+': '+e.message)}
+  out.textContent=lines.join('\n')}}
 async function send(){const q=$('q');let t=q.value.trim();if(!t&&!attach)return;
  bub('me',t||attach.name);q.value='';q.style.height='auto';
  let content=t;
