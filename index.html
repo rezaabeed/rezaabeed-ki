@@ -216,13 +216,13 @@ async function liveContext(t){if(Date.now()-liveCache.at<300000&&liveCache.text)
  const out=parts.length?'\n\n[LIVE-DATEN, nutze nur diese echten Daten und erfinde nichts dazu: '+parts.join(' ;; ')+']':'';liveCache={at:Date.now(),text:out};return out;
 }
 async function send(){const q=$('q');let t=q.value.trim();if(!t&&!attach)return;
- bub('me',t||attach.name);q.value='';
+ bub('me',t||attach.name);q.value='';q.style.height='auto';
  let content=t;
  if(attach&&attach.type==='text')content=t+'\n\nDatei '+attach.name+':\n'+attach.data;
  content+=await liveContext(t);history.push({role:'user',content});history=history.slice(-12);
  const wait=bub('ai','…');
  try{
-  if(mode==='bild'){const img=await genImage(t);wait.remove();bub('ai','Bild erstellt:',img);attach=null;return}
+  if(mode==='bild'||/عکس|تصویر|bild|image|foto/i.test(t)){const img=await genImage(t);wait.remove();bub('ai','Bild erstellt:',img);attach=null;return}
   const k=keys(),sel=localStorage.getItem('rk-model')||'auto';
   let list=PROVIDERS.filter(p=>k[p.id]);
   if(sel!=='auto')list=list.filter(p=>p.id===sel).concat(list.filter(p=>p.id!==sel));
