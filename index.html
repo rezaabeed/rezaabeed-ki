@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rezaabeed KI</title><meta name="theme-color" content="#041a4d">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#eef4ff;
+background:linear-gradient(165deg,#020f33,#041a4d 45%,#062a6e 75%,#03153d);background-size:220% 220%;animation:bg 22s ease-in-out infinite;min-height:100dvh}
+@keyframes bg{0%,100%{background-position:0 0}50%{background-position:100% 100%}}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 120px}
+header{display:flex;align-items:center;gap:12px;background:rgba(8,32,84,.72);border:1px solid rgba(120,170,255,.3);border-radius:22px;padding:14px;backdrop-filter:blur(12px)}
+.logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#ffb03d,#f97316);display:grid;place-items:center;font-size:30px;font-weight:900;color:#fff;box-shadow:0 8px 22px rgba(249,115,22,.45)}
+h1{margin:0;font-size:26px}.dot{color:#22c55e}.sub{color:#a9c3f5;font-size:13px}
+.iconbtn{margin-inline-start:auto;background:rgba(255,255,255,.08);border:1px solid rgba(120,170,255,.35);color:#fff;border-radius:50%;width:44px;height:44px;font-size:19px;cursor:pointer}
+.modes{display:flex;gap:8px;overflow-x:auto;padding:14px 2px;scrollbar-width:none}
+.modes button{flex:0 0 auto;padding:11px 16px;border-radius:16px;border:1px solid rgba(120,170,255,.35);background:rgba(8,32,84,.72);color:#eef4ff;font-weight:800;cursor:pointer}
+.modes button.on{background:linear-gradient(135deg,#ffb03d,#f97316);color:#fff;border:0}
+.card{background:rgba(8,32,84,.72);border:1px solid rgba(120,170,255,.28);border-radius:22px;padding:16px;backdrop-filter:blur(12px);margin-bottom:14px}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.q{background:rgba(4,20,61,.75);border:1px solid rgba(120,170,255,.25);border-radius:18px;padding:13px}
+.q b{font-size:16px}.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.14);margin:9px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb03d,#f97316);border-radius:99px}
+.q span{color:#a9c3f5;font-size:12px}.ok{color:#4ade80!important}.no{color:#fca5a5!important}
+#log{display:flex;flex-direction:column;gap:11px}
+.bub{max-width:88%;padding:13px 16px;border-radius:21px;line-height:1.75;white-space:pre-wrap;word-break:break-word;animation:in .25s ease both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.me{align-self:flex-end;background:linear-gradient(135deg,#ffb03d,#f97316);color:#fff;border-bottom-right-radius:7px}
+.ai{align-self:flex-start;background:rgba(8,32,84,.85);border:1px solid rgba(120,170,255,.3);border-bottom-left-radius:7px}
+.who{font-size:11px;opacity:.8;display:block;margin-bottom:3px}
+.tools{display:flex;gap:7px;margin-top:9px}.tools button{background:rgba(255,255,255,.09);border:1px solid rgba(120,170,255,.3);color:#fff;border-radius:11px;padding:6px 11px;cursor:pointer;font-weight:700}
+.bar2{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(2,12,40,.92) 35%)}
+.inbox{max-width:760px;margin:0 auto;display:flex;gap:9px;align-items:flex-end}
+textarea{flex:1;resize:none;max-height:130px;padding:15px 17px;border-radius:24px;border:1px solid rgba(120,170,255,.4);background:rgba(4,20,61,.92);color:#fff;font:inherit}
+textarea::placeholder{color:#a9c3f5}
+.round{width:54px;height:54px;flex:0 0 54px;border-radius:50%;border:1px solid rgba(120,170,255,.4);background:rgba(8,32,84,.9);color:#fff;font-size:21px;cursor:pointer}
+.send{background:linear-gradient(135deg,#ffb03d,#f97316);border:0;box-shadow:0 8px 22px rgba(249,115,22,.5)}
+dialog{border:1px solid rgba(120,170,255,.4);background:#041a4d;color:#eef4ff;border-radius:24px;max-width:560px;width:calc(100% - 28px);max-height:88dvh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,20,.7);backdrop-filter:blur(6px)}
+label{display:block;font-weight:800;margin:14px 0 5px}label span{color:#a9c3f5;font-weight:600;font-size:12px}
+input,select{width:100%;padding:12px;border-radius:13px;border:1px solid rgba(120,170,255,.4);background:rgba(4,20,61,.9);color:#fff;font:inherit}
+.primary{width:100%;padding:15px;border:0;border-radius:16px;background:linear-gradient(135deg,#ffb03d,#f97316);color:#fff;font-weight:900;font-size:17px;cursor:pointer;margin-top:18px}
+.ghost{width:100%;padding:13px;border-radius:16px;border:1px solid rgba(120,170,255,.4);background:transparent;color:#fff;font-weight:800;cursor:pointer;margin-top:9px}
+img.gen{max-width:100%;border-radius:16px;margin-top:8px}
+.note{color:#a9c3f5;font-size:13px;line-height:1.7}
+</style></head><body><div class="wrap">
+<header><div class="logo">R</div><div><h1>Rezaabeed KI</h1><div class="sub"><span class="dot">●</span> Auto-Modell aktiv</div></div>
+<button class="iconbtn" onclick="clearChat()" title="Verlauf löschen">🗑</button>
+<button class="iconbtn" onclick="openSettings()" title="Einstellungen">⚙️</button></header>
+<nav class="modes" id="modes"></nav>
+<section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Kontingente</b>
+<button onclick="openSettings()" style="background:none;border:0;color:#ffb03d;font-weight:800;cursor:pointer">Alle ansehen ›</button></div>
+<div class="qgrid" id="quotas" style="margin-top:12px"></div>
+<p class="note" id="keyNote"></p></section>
+<main id="log"></main>
+</div>
+<div class="bar2"><div class="inbox">
+<button class="round" onclick="document.getElementById('file').click()" title="Datei">＋</button>
+<input type="file" id="file" hidden>
+<textarea id="q" rows="1" placeholder="Nachricht schreiben …"></textarea>
+<button class="round" id="mic" onclick="mic()" title="Sprechen">🎤</button>
+<button class="round send" onclick="send()" title="Senden">➤</button>
+</div></div>
+<dialog id="set"><h2 style="margin-top:0">Einstellungen</h2>
+<p class="note">Schlüssel bleiben nur auf diesem Handy. Nichts wird gekauft. Leere Felder werden übersprungen.</p>
+<div id="keyFields"></div>
+<label>Modellwahl</label><select id="modelSel"><option value="auto">Auto-Modell (empfohlen)</option></select>
+<button class="primary" onclick="saveSettings()">Speichern</button>
+<button class="ghost" onclick="document.getElementById('set').close()">Schließen</button>
+<button class="ghost" onclick="clearChat()">Verlauf löschen</button></dialog>
+<script>
+const MODES=[['chat','💬 Chat'],['code','</> Code'],['bild','🖼 Bild'],['datei','📄 Datei'],['trading','📈 Trading'],['fussball','⚽ Fußball'],['news','📰 Nachrichten']];
+const PROVIDERS=[
+{id:'gemini',name:'Gemini',kind:'gemini',model:'gemini-2.5-flash',hint:'Google AI Studio'},
+{id:'groq',name:'Groq',kind:'oai',url:'https://api.groq.com/openai/v1/chat/completions',model:'llama-3.3-70b-versatile',hint:'console.groq.com'},
+{id:'openrouter',name:'OpenRouter',kind:'oai',url:'https://openrouter.ai/api/v1/chat/completions',model:'deepseek/deepseek-chat-v3-0324:free',hint:'openrouter.ai'},
+{id:'cloudflare',name:'Cloudflare',kind:'cf',model:'@cf/meta/llama-3.3-70b-instruct-fp8-fast',hint:'Account-ID:Token'},
+{id:'mistral',name:'Mistral',kind:'oai',url:'https://api.mistral.ai/v1/chat/completions',model:'mistral-small-latest',hint:'console.mistral.ai'},
+{id:'cerebras',name:'Cerebras',kind:'oai',url:'https://api.cerebras.ai/v1/chat/completions',model:'llama-3.3-70b',hint:'cloud.cerebras.ai'},
+{id:'sambanova',name:'SambaNova',kind:'oai',url:'https://api.sambanova.ai/v1/chat/completions',model:'Meta-Llama-3.3-70B-Instruct',hint:'cloud.sambanova.ai'},
+{id:'github',name:'GitHub Models',kind:'oai',url:'https://models.github.ai/inference/chat/completions',model:'openai/gpt-4o-mini',hint:'github.com Token'},
+{id:'huggingface',name:'Hugging Face',kind:'oai',url:'https://router.huggingface.co/v1/chat/completions',model:'meta-llama/Llama-3.3-70B-Instruct',hint:'huggingface.co'},
+{id:'nvidia',name:'NVIDIA',kind:'oai',url:'https://integrate.api.nvidia.com/v1/chat/completions',model:'meta/llama-3.3-70b-instruct',hint:'build.nvidia.com'}];
+let mode='chat',history=[],attach=null;
+const $=id=>document.getElementById(id);
+const keys=()=>{try{return JSON.parse(localStorage.getItem('rk-keys')||'{}')}catch(e){return{}}};
+const used=()=>{try{return JSON.parse(localStorage.getItem('rk-used-'+new Date().toISOString().slice(0,10))||'{}')}catch(e){return{}}};
+function bump(id){const u=used();u[id]=(u[id]||0)+1;localStorage.setItem('rk-used-'+new Date().toISOString().slice(0,10),JSON.stringify(u));renderQuotas()}
+$('modes').innerHTML=MODES.map(([id,l])=>`<button data-m="${id}" onclick="setMode('${id}')">${l}</button>`).join('');
+function setMode(m){mode=m;document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
+setMode('chat');
+function renderQuotas(){const k=keys(),u=used();
+ $('quotas').innerHTML=PROVIDERS.slice(0,4).map(p=>{const on=!!k[p.id];const pct=on?Math.max(5,100-(u[p.id]||0)*2):0;
+  return `<div class="q"><b>${p.name}</b><div class="bar"><i style="width:${pct}%"></i></div><span class="${on?'ok':'no'}">${on?'Heute noch verfügbar · '+(u[p.id]||0)+' genutzt':'Schlüssel fehlt'}</span></div>`}).join('');
+ const n=PROVIDERS.filter(p=>k[p.id]).length;
+ $('keyNote').textContent=n? n+' von 10 Quellen verbunden. Auto-Modell wechselt bei vollem Kontingent selbst weiter.'
+  :'Noch kein Schlüssel verbunden. Tippe auf ⚙️ und füge kostenlose Schlüssel ein.';}
+function bub(who,text,img){const d=document.createElement('div');d.className='bub '+(who==='me'?'me':'ai');
+ d.innerHTML='<span class="who">'+(who==='me'?'Du':'Rezaabeed KI')+'</span>';
+ d.appendChild(document.createTextNode(text));
+ if(img){const i=document.createElement('img');i.className='gen';i.src=img;d.appendChild(i)}
+ if(who!=='me'){const t=document.createElement('div');t.className='tools';
+  t.innerHTML='<button onclick="speak(this)">🔊 Vorlesen</button><button onclick="navigator.clipboard&&navigator.clipboard.writeText(this.closest(\'.bub\').innerText)">Kopieren</button>';
+  d.appendChild(t)}
+ $('log').appendChild(d);window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});return d}
+function speak(btn){const t=btn.closest('.bub').innerText.replace('Rezaabeed KI','');
+ const u=new SpeechSynthesisUtterance(t);u.lang=/[\u0600-\u06FF]/.test(t)?'fa-IR':'de-DE';speechSynthesis.cancel();speechSynthesis.speak(u)}
+function clearChat(){history=[];$('log').innerHTML='';bub('ai','Verlauf gelöscht. Womit kann ich helfen?')}
+function openSettings(){const k=keys();
+ $('keyFields').innerHTML=PROVIDERS.map(p=>`<label>${p.name} <span>${p.hint}</span></label><input id="k-${p.id}" type="password" value="${k[p.id]||''}" placeholder="API-Schlüssel">`).join('');
+ $('modelSel').innerHTML='<option value="auto">Auto-Modell (empfohlen)</option>'+PROVIDERS.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+ $('modelSel').value=localStorage.getItem('rk-model')||'auto';
+ $('set').showModal()}
+function saveSettings(){const k={};PROVIDERS.forEach(p=>{const v=$('k-'+p.id).value.trim();if(v)k[p.id]=v});
+ localStorage.setItem('rk-keys',JSON.stringify(k));localStorage.setItem('rk-model',$('modelSel').value);
+ $('set').close();renderQuotas();bub('ai','Gespeichert. '+Object.keys(k).length+' Quellen sind verbunden.')}
+function mic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){bub('ai','Mikrofon geht in diesem Browser nicht. Bitte schreiben.');return}
+ const r=new SR();r.lang='fa-IR';$('mic').textContent='🔴';
+ r.onresult=e=>{$('q').value=e.results[0][0].transcript;send()};
+ r.onend=r.onerror=()=>$('mic').textContent='🎤';r.start()}
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ if(f.type.startsWith('image/')){const r=new FileReader();r.onload=()=>{attach={type:'image',data:r.result,name:f.name};bub('me','🖼 '+f.name)};r.readAsDataURL(f)}
+ else{const t=await f.text().catch(()=> '');attach={type:'text',data:t.slice(0,60000),name:f.name};bub('me','📄 '+f.name+' ('+Math.round(f.size/1024)+' KB)')}};
+const SYS={chat:'Du bist Rezaabeed KI, ein freundlicher Assistent. Antworte in der Sprache des Nutzers, einfach und klar.',
+code:'Du bist ein starker Programmierer. Antworte in der Sprache des Nutzers, mit fertigem Code und kurzer Erklärung.',
+bild:'Beschreibe kurz, welches Bild erstellt wird, in der Sprache des Nutzers.',
+datei:'Analysiere die Datei und antworte in der Sprache des Nutzers, einfach und klar.',
+trading:'Trading-Assistent für Gold und Bitcoin. Keine Gewinnversprechen. Risiko immer nennen. Sprache des Nutzers.',
+fussball:'Fußball-Assistent. Sprache des Nutzers. Keine erfundenen Live-Ergebnisse.',
+news:'Nachrichten-Assistent. Sprache des Nutzers. Keine erfundenen aktuellen Meldungen.'};
+async function callProvider(p,key,msgs){
+ if(p.kind==='gemini'){
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+p.model+':generateContent?key='+encodeURIComponent(key),
+   {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:SYS[mode]}]},
+    contents:msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}))})});
+  if(!r.ok)throw new Error(p.name+' '+r.status);const j=await r.json();
+  return j.candidates[0].content.parts.map(x=>x.text||'').join('')}
+ if(p.kind==='cf'){const [acc,tok]=key.split(':');if(!acc||!tok)throw new Error('Cloudflare Format Account-ID:Token');
+  const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+acc+'/ai/run/'+p.model,
+   {method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},
+    body:JSON.stringify({messages:[{role:'system',content:SYS[mode]},...msgs]})});
+  if(!r.ok)throw new Error(p.name+' '+r.status);const j=await r.json();return j.result.response}
+ const r=await fetch(p.url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},
+  body:JSON.stringify({model:p.model,messages:[{role:'system',content:SYS[mode]},...msgs]})});
+ if(!r.ok)throw new Error(p.name+' '+r.status);const j=await r.json();
+ return j.choices[0].message.content}
+async function genImage(prompt){const k=keys();
+ if(k.cloudflare){const [acc,tok]=k.cloudflare.split(':');
+  const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+acc+'/ai/run/@cf/black-forest-labs/flux-1-schnell',
+   {method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({prompt})});
+  if(r.ok){const j=await r.json();bump('cloudflare');return 'data:image/png;base64,'+j.result.image}}
+ throw new Error('Für Bilder Cloudflare-Schlüssel in den Einstellungen eintragen.')}
+async function send(){const q=$('q');let t=q.value.trim();if(!t&&!attach)return;
+ bub('me',t||attach.name);q.value='';
+ let content=t;
+ if(attach&&attach.type==='text')content=t+'\n\nDatei '+attach.name+':\n'+attach.data;
+ history.push({role:'user',content});history=history.slice(-20);
+ const wait=bub('ai','…');
+ try{
+  if(mode==='bild'){const img=await genImage(t);wait.remove();bub('ai','Bild erstellt:',img);attach=null;return}
+  const k=keys(),sel=localStorage.getItem('rk-model')||'auto';
+  let list=PROVIDERS.filter(p=>k[p.id]);
+  if(sel!=='auto')list=list.filter(p=>p.id===sel).concat(list.filter(p=>p.id!==sel));
+  if(mode==='code')list.sort((a,b)=>(a.id==='openrouter'?-1:0)-(b.id==='openrouter'?-1:0));
+  if(!list.length)throw new Error('Kein Schlüssel verbunden. Tippe auf ⚙️ und füge einen kostenlosen Schlüssel ein, zum Beispiel Gemini.');
+  let lastErr;
+  for(const p of list){try{const ans=await callProvider(p,k[p.id],history);bump(p.id);
+    wait.remove();bub('ai',ans);history.push({role:'assistant',content:ans});attach=null;return}
+   catch(e){lastErr=e}}
+  throw lastErr;
+ }catch(e){wait.remove();bub('ai','⚠️ '+e.message)}}
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+renderQuotas();
+bub('ai','سلام رضا 👋 من Rezaabeed KI هستم. فارسی حرف بزن یا بنویس؛ کد، عکس، فایل، تریدینگ، فوتبال و خبر هم می‌توانم. اول در ⚙️ یک کلید رایگان وصل کن.');
+</script></body></html>
