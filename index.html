@@ -155,7 +155,7 @@ body.rk-dark .modelChips button{background:rgba(255,255,255,.10);color:#f4f7ff}
 body.rk-dark .modelChips button.on{background:linear-gradient(135deg,#ffb03d,#ff6a1a);color:#fff}
 
 </style></head><body><div class="wrap">
-<header><div class="logo">R</div><div><h1>Rezaabeed KI</h1><div class="sub"><span class="dot">●</span> Auto-Modell aktiv</div></div>
+<header><div class="logo">R</div><div><h1>Rezaabeed KI</h1><div class="sub"><span class="dot">●</span> Auto-Modell aktiv · <span id="clock"></span></div></div>
 <button class="iconbtn" onclick="clearChat()" title="Verlauf löschen">🗑</button>
 <button class="iconbtn" onclick="openSettings()" title="Profil & Einstellungen">👤</button></header>
 <section class="hero" aria-label="Rezaabeed KI Start">
@@ -192,8 +192,15 @@ body.rk-dark .modelChips button.on{background:linear-gradient(135deg,#ffb03d,#ff
 <button type="button" class="sw" data-bg="linear-gradient(#dbeafe,#f8fbff 40%,#eaf4ff)" style="background:#93c5fd" aria-label="Himmel" onclick="setBg(this.dataset.bg,false,this)"></button>
 <button type="button" class="sw" data-bg="linear-gradient(#ede9fe,#fbfaff 40%,#f3efff)" style="background:#c4b5fd" aria-label="Lavendel" onclick="setBg(this.dataset.bg,false,this)"></button>
 <button type="button" class="sw" data-bg="linear-gradient(#020b26,#04163f 55%,#020d2c)" style="background:#04163f" aria-label="Nacht" onclick="setBg(this.dataset.bg,true,this)"></button>
+<button type="button" class="sw" data-bg="linear-gradient(160deg,#062a30,#0a3d42 55%,#083038)" style="background:#0a3d42" aria-label="Razan-Grün" onclick="setBg(this.dataset.bg,true,this)"></button>
+<button type="button" class="sw" data-bg="linear-gradient(160deg,#1e1040,#3b1d6e 55%,#160a33)" style="background:#3b1d6e" aria-label="Violett" onclick="setBg(this.dataset.bg,true,this)"></button>
+<button type="button" class="sw" data-bg="linear-gradient(160deg,#0a0a0a,#1c1c1e 55%,#000)" style="background:#111" aria-label="Schwarz" onclick="setBg(this.dataset.bg,true,this)"></button>
+<button type="button" class="sw" data-bg="linear-gradient(160deg,#042f3e,#0e5a6d 55%,#03222e)" style="background:#0e5a6d" aria-label="Petrol" onclick="setBg(this.dataset.bg,true,this)"></button>
+<button type="button" class="sw" data-bg="linear-gradient(#ffe4ec,#fff8fa 40%,#ffeef3)" style="background:#fda4af" aria-label="Rosa" onclick="setBg(this.dataset.bg,false,this)"></button>
+<button type="button" class="sw" data-bg="linear-gradient(#fef3c7,#fffdf5 40%,#fef9e7)" style="background:#fcd34d" aria-label="Gold" onclick="setBg(this.dataset.bg,false,this)"></button>
+<button type="button" class="sw" style="background:conic-gradient(#f97316,#22c55e,#3b82f6,#a855f7,#f97316)" aria-label="Automatisch" onclick="autoBg()"></button>
 </div>
-<label class="customColor">Eigene Farbe wählen<input id="customBg" type="color" value="#ffe4c4" oninput="setBg(this.value,false,null)"></label>
+<p class="note">Letzte Farbe = Automatisch: morgens hell, abends dunkel.</p><label class="customColor">Eigene Farbe wählen<input id="customBg" type="color" value="#ffe4c4" oninput="setBg(this.value,false,null)"></label>
 <p class="note">Die Farbe gilt für Start, Chat und Profil und wird auf diesem Gerät gespeichert.</p></section>
 <section class="settingsCard"><h3>👤 Profil</h3>
 <label>Name</label><input id="displayName" type="text" value="Rezaabeed" autocomplete="name">
@@ -382,4 +389,16 @@ function setBg(bg,dark,btn){document.documentElement.style.setProperty('--rk-bg'
  document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===btn||x.dataset.bg===bg))}
 function initBg(){const bg=localStorage.getItem('rk-bg');if(bg)setBg(bg,localStorage.getItem('rk-bg-dark')==='1',null)}
 initBg();renderModels();renderQuotas();
+</script><script>
+function autoBg(){localStorage.setItem('rk-bg-auto','1');applyAutoBg()}
+function applyAutoBg(){const h=new Date().getHours();
+ if(h>=7&&h<18)setBg('linear-gradient(#dbeafe,#f8fbff 40%,#eaf4ff)',false,null);
+ else if(h>=18&&h<22)setBg('linear-gradient(160deg,#1e1040,#3b1d6e 55%,#160a33)',true,null);
+ else setBg('linear-gradient(160deg,#020b26,#04163f 55%,#020d2c)',true,null)}
+const _setBg=setBg;setBg=function(bg,dark,el){if(el)localStorage.removeItem('rk-bg-auto');_setBg(bg,dark,el)};
+if(localStorage.getItem('rk-bg-auto'))applyAutoBg();
+setInterval(()=>{if(localStorage.getItem('rk-bg-auto'))applyAutoBg()},600000);
+function tickClock(){const n=new Date();const el=document.getElementById('clock');if(!el)return;
+ el.textContent=n.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Berlin'})+' · '+n.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'})+' Hamburg'}
+tickClock();setInterval(tickClock,30000);
 </script></body></html>
