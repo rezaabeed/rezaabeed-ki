@@ -114,9 +114,14 @@ function saveSettings(){const k={};PROVIDERS.forEach(p=>{const v=$('k-'+p.id).va
  $('set').close();renderQuotas();bub('ai','Gespeichert. '+Object.keys(k).length+' Quellen sind verbunden.')}
 function mic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){bub('ai','Mikrofon geht in diesem Browser nicht. Bitte schreiben.');return}
- const r=new SR();r.lang=document.getElementById('micLang').value;$('mic').textContent='🔴';
- r.onresult=e=>{$('q').value=e.results[0][0].transcript;send()};
- r.onend=r.onerror=()=>$('mic').textContent='🎤';r.start()}
+ const r=new SR();r.lang=document.getElementById('micLang').value;r.continuous=true;r.interimResults=true;
+ $('mic').textContent='🔴';let final='';
+ r.onresult=e=>{let interim='';for(const res of e.results){if(res.isFinal)final+=res[0].transcript;else interim+=res[0].transcript}
+  $('q').value=(final+interim).trim()};
+ r.onend=()=>{$('mic').textContent='🎤';if($('q').value.trim())send()};
+ r.onerror=()=>$('mic').textContent='🎤';
+ $('mic').onclick=()=>{try{r.stop()}catch(e){}};
+ r.start()}
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
  if(f.type.startsWith('image/')){const r=new FileReader();r.onload=()=>{attach={type:'image',data:r.result,name:f.name};bub('me','🖼 '+f.name)};r.readAsDataURL(f)}
  else{const t=await f.text().catch(()=> '');attach={type:'text',data:t.slice(0,60000),name:f.name};bub('me','📄 '+f.name+' ('+Math.round(f.size/1024)+' KB)')}};
