@@ -316,7 +316,7 @@ async function callProvider1(p,key,msgs,onTok){
    throw new Error(p.name+' Fehler '+r.status+(r.status===400||r.status===403?' – Schlüssel falsch oder Modell nicht frei':'')+(d?' · '+d:''))}
   const j=await r.json();
   return j.candidates[0].content.parts.map(x=>x.text||'').join('')}
- if(p.kind==='cf'){const [acc,tok]=key.split(':');if(!acc||!tok)throw new Error('Cloudflare Format Account-ID:Token');
+ if(p.kind==='cf'){let [acc,tok]=key.split(':');if(!tok){tok=acc;acc='ff0ed72dff10f9ab74946de02cc8c0d9'}
   const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+acc+'/ai/run/'+p.model,
    {method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},
     body:JSON.stringify({messages:[{role:'system',content:sysText(mode)},...msgs]})});
@@ -334,7 +334,7 @@ async function callProvider1(p,key,msgs,onTok){
    try{const j=JSON.parse(d);const c=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(c){out+=c;if(onTok)onTok(out)}}catch(e){}}}
  if(!out)throw new Error(p.name+' leer');return out}
 async function genImage(prompt){const k=keys();
- if(k.cloudflare&&k.cloudflare.includes(':')){const [acc,tok]=k.cloudflare.split(':');
+ if(k.cloudflare){let [acc,tok]=k.cloudflare.split(':');if(!tok){tok=acc;acc='ff0ed72dff10f9ab74946de02cc8c0d9'}
   try{const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+acc+'/ai/run/@cf/black-forest-labs/flux-1-schnell',
    {method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({prompt})});
   if(r.ok){const j=await r.json();if(j.result&&j.result.image){bump('cloudflare');return 'data:image/png;base64,'+j.result.image}}}catch(e){}}
