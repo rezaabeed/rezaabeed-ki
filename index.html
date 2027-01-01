@@ -343,7 +343,7 @@ async function genImage(prompt){const k=keys();
  return await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})}
 let liveCache={at:0,text:''};
 async function liveContext(t){if(Date.now()-liveCache.at<300000&&liveCache.text)return liveCache.text;
- const need=/trading|fussball|nachrichten/.test(mode)||/طلا|بیت|خبر|فوتبال|هوا|هامبورگ|gold|bitcoin|nachricht|wetter|fußball|fussball/i.test(t);
+ const need=/trading|fussball|nachrichten/.test(mode)||/قیمت طلا|قیمت بیت|خبر امروز|اخبار|goldpreis|bitcoinpreis|nachrichten heute/i.test(t);
  if(!need)return '';
  const parts=[];
  const get=async(u)=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
@@ -355,7 +355,7 @@ async function liveContext(t){if(Date.now()-liveCache.at<300000&&liveCache.text)
   get('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://feeds.bbci.co.uk/persian/rss.xml')).then(d=>parts.push('Aktuelle Nachrichten Iran/Persisch: '+d.items.slice(0,5).map(i=>i.title).join(' | '))).catch(()=>{}),
   get('https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id=4331').then(d=>parts.push('Nächste Bundesliga-Spiele: '+(d.events||[]).slice(0,5).map(e=>e.strEvent+' '+e.dateEvent).join(' | '))).catch(()=>{})
  ];
- await Promise.race([Promise.all(jobs),new Promise(r=>setTimeout(r,2000))]);
+ await Promise.race([Promise.all(jobs),new Promise(r=>setTimeout(r,1200))]);
  const out=parts.length?'\n\n[LIVE-DATEN, nutze nur diese echten Daten und erfinde nichts dazu: '+parts.join(' ;; ')+']':'';liveCache={at:Date.now(),text:out};return out;
 }
 async function testAll(){const out=$('testOut');out.textContent='Teste …';const k=keys();let lines=[];
@@ -367,7 +367,7 @@ async function send(){const q=$('q');let t=q.value.trim();if(!t&&!attach)return;
  bub('me',t||attach.name);q.value='';q.style.height='auto';
  let content=t;
  if(attach&&attach.type==='text')content=t+'\n\nDatei '+attach.name+':\n'+attach.data;
- content+=await liveContext(t);history.push({role:'user',content});history=history.slice(-12);
+ content+=await liveContext(t);history.push({role:'user',content});history=history.slice(-8);
  const wait=bub('ai','…');
  try{
   if(mode==='bild'||/عکس|تصویر|bild|image|foto/i.test(t)){const img=await genImage(t);wait.remove();bub('ai','Bild erstellt:',img);attach=null;return}
