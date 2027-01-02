@@ -154,9 +154,28 @@ body.rk-dark .modelCard{background:rgba(255,255,255,.08)}
 body.rk-dark .modelChips button{background:rgba(255,255,255,.10);color:#f4f7ff}
 body.rk-dark .modelChips button.on{background:linear-gradient(135deg,#ffb03d,#ff6a1a);color:#fff}
 
-</style><link rel="preconnect" href="https://api.groq.com"><link rel="preconnect" href="https://generativelanguage.googleapis.com"><link rel="preconnect" href="https://openrouter.ai"><link rel="preconnect" href="https://api.cohere.com"></head><body><div class="wrap">
+</style><link rel="preconnect" href="https://api.groq.com"><link rel="preconnect" href="https://generativelanguage.googleapis.com"><link rel="preconnect" href="https://openrouter.ai"><link rel="preconnect" href="https://api.cohere.com"><style>
+.acc{background:#fff;border-radius:18px;margin:10px 0;padding:4px 14px;box-shadow:0 6px 18px rgba(70,55,30,.06)}
+body.rk-dark .acc{background:rgba(255,255,255,.08)}
+.acc>summary{cursor:pointer;font-weight:850;padding:13px 2px;list-style:none;display:flex;justify-content:space-between}
+.acc>summary::-webkit-details-marker{display:none}
+.acc .settingsCard{box-shadow:none;margin:0;padding:6px 0}
+.provAcc{border-top:1px solid rgba(0,0,0,.07);padding:2px 0}
+.provAcc>summary{cursor:pointer;font-weight:800;padding:11px 2px;list-style:none;display:flex;justify-content:space-between}
+.provAcc>summary::-webkit-details-marker{display:none}
+.quickChips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.quickChips button{flex:0 0 auto;border:0;background:#fff;color:#171717;border-radius:99px;padding:10px 15px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(70,55,30,.08)}
+body.rk-dark .quickChips button{background:rgba(255,255,255,.10);color:#f4f7ff}
+.chatRow{display:flex;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:11px 12px;margin:8px 0;box-shadow:0 6px 18px rgba(70,55,30,.06)}
+body.rk-dark .chatRow{background:rgba(255,255,255,.08)}
+.chatRow .t{flex:1;min-width:0;cursor:pointer}.chatRow .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatRow select{width:auto;padding:7px;border-radius:11px}.chatRow .del{border:0;background:none;font-size:17px;cursor:pointer}
+.projRow{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:16px;padding:12px;margin:8px 0;cursor:pointer;box-shadow:0 6px 18px rgba(70,55,30,.06)}
+body.rk-dark .projRow{background:rgba(255,255,255,.08)}
+</style></head><body><div class="wrap">
 <header><div class="logo">R</div><div><h1>Rezaabeed KI</h1><div class="sub"><span class="dot">●</span> Auto-Modell aktiv · <span id="clock"></span></div></div>
-<button class="iconbtn" onclick="clearChat()" title="Verlauf löschen">🗑</button>
+<button class="iconbtn" onclick="openChats()" title="Meine Chats">💬</button>
+<button class="iconbtn" onclick="clearChat()" title="Diesen Chat löschen">🗑</button>
 <button class="iconbtn" onclick="openSettings()" title="Profil & Einstellungen">👤</button></header>
 <section class="hero" aria-label="Rezaabeed KI Start">
 <div class="sun"></div><span class="bird">⌒⌒</span><span class="bird bird2">⌒⌒</span>
@@ -172,6 +191,7 @@ body.rk-dark .modelChips button.on{background:linear-gradient(135deg,#ffb03d,#ff
 <button id="qToggle" onclick="toggleQuotas()" style="background:none;border:0;color:#ffb03d;font-weight:800;cursor:pointer">Alle ansehen ›</button></div>
 <div class="qgrid" id="quotas" style="margin-top:12px"></div>
 <p class="note" id="keyNote"></p><button class="ghost" onclick="testAll()" style="color:inherit">🔎 Alle Modelle testen</button><div id="testOut" class="note" style="white-space:pre-wrap;margin-top:8px"></div></section>
+<section class="quickChips"><button onclick="quickAsk('قیمت طلا و بیت‌کوین چنده؟')">🥇 Goldpreis</button><button onclick="quickAsk('خبر امروز چیه؟')">📰 Nachrichten heute</button><button onclick="quickAsk('بازی بعدی بوندس‌لیگا کیه؟')">⚽ Nächstes Spiel</button><button onclick="quickAsk('یک ایده خوب بده')">💡 Idee geben</button></section>
 <main id="log"></main>
 </div>
 <div class="bar2"><div class="inbox">
@@ -215,6 +235,12 @@ body.rk-dark .modelChips button.on{background:linear-gradient(135deg,#ffb03d,#ff
 <button class="ghost" onclick="exportKeys()">Schlüssel übertragen (Code erstellen)</button>
 <button class="ghost" onclick="importKeys()">Schlüssel einfügen (Code eingeben)</button>
 <button class="ghost" onclick="clearChat()">Verlauf löschen</button></dialog>
+<dialog id="chatsDlg"><h2>💬 Meine Chats</h2><p class="note">Chats bleiben, bis du sie löschst.</p>
+<button class="primary" onclick="newChat()">＋ Neuer Chat</button>
+<h3>📁 Projekte</h3><div id="projList"></div>
+<button class="ghost" onclick="newProject()">＋ Projekt erstellen</button>
+<h3>💬 Letzte Chats</h3><div id="chatList"></div>
+<button class="ghost" onclick="document.getElementById('chatsDlg').close()">Schließen</button></dialog>
 <script>
 const MODES=[['chat','💬 Chat'],['code','</> Code'],['bild','🖼 Bild'],['datei','📄 Datei'],['trading','📈 Trading'],['fussball','⚽ Fußball'],['news','📰 Nachrichten']];
 const PROVIDERS=[
@@ -411,4 +437,73 @@ function heroTime(){const h=new Date().getHours();const hero=document.querySelec
  else{hero.style.background='linear-gradient(#0b1e4b,#16306e 55%,#0a2e2a)';if(place)place.textContent='🌙 Hamburg';if(sun){sun.style.background='#f5f3ce';sun.style.boxShadow='0 0 34px #fff8c9'}}
 }
 heroTime();setInterval(heroTime,300000);
+</script><script>
+/* Profil کشویی + دو کلید + چت ماندگار + پروژه‌ها (2027-01-02) — تنظیمات قبلی دست نمی‌خورند */
+const keys2=()=>{try{return JSON.parse(localStorage.getItem('rk-keys2')||'{}')}catch(e){return{}}};
+const _openSettings=openSettings;
+openSettings=function(){_openSettings();const k=keys(),k2=keys2();
+ document.querySelectorAll('#set .settingsCard').forEach(c=>{if(c.parentElement.classList.contains('acc'))return;
+  const d=document.createElement('details');d.className='acc';const h=c.querySelector('h3');
+  const sum=document.createElement('summary');sum.innerHTML='<span>'+(h?h.textContent:'Einstellungen')+'</span><span>›</span>';
+  c.parentNode.insertBefore(d,c);d.appendChild(sum);d.appendChild(c);if(h)h.remove()});
+ const kf=$('keyFields');
+ if(!kf.dataset.acc){kf.dataset.acc='1';
+  const wrap=document.createElement('details');wrap.className='acc';wrap.id='keyAcc';
+  wrap.innerHTML='<summary><span>🔑 API-Schlüssel</span><span>›</span></summary>';
+  kf.parentNode.insertBefore(wrap,kf);wrap.appendChild(kf);
+  const note=document.createElement('p');note.className='note';note.textContent='Pro Quelle zwei Schlüssel möglich. Ist der erste voll, wird automatisch der zweite genommen.';kf.before(note)}
+ kf.innerHTML=PROVIDERS.map(p=>{const on=!!k[p.id]||p.id==='pollinations';
+  return `<details class="provAcc"><summary><span>${p.name} <small>${p.hint}</small></span><span style="color:${on?'#22c55e':'#bbb'}">●</span></summary>
+  <label>Schlüssel 1</label><input id="k-${p.id}" type="password" value="${k[p.id]||''}" placeholder="API-Schlüssel">
+  <label>Schlüssel 2 (Reserve)</label><input id="k2-${p.id}" type="password" value="${k2[p.id]||''}" placeholder="API-Schlüssel 2"></details>`}).join('')};
+const _saveSettings=saveSettings;
+saveSettings=function(){const k2={};PROVIDERS.forEach(p=>{const el=$('k2-'+p.id);if(el&&el.value.trim())k2[p.id]=el.value.trim()});
+ localStorage.setItem('rk-keys2',JSON.stringify(k2));_saveSettings()};
+const _callProvider=callProvider;
+callProvider=async function(p,key,msgs,onTok){try{return await _callProvider(p,key,msgs,onTok)}
+ catch(e){const k2=keys2()[p.id];if(k2&&k2!==key&&/429|401|403|Kontingent|Schlüssel/.test(e.message))return _callProvider(p,k2,msgs,onTok);throw e}};
+function quickAsk(t){$('q').value=t;send()}
+/* چت ماندگار */
+const loadChats=()=>{try{return JSON.parse(localStorage.getItem('rk-chats')||'[]')}catch(e){return[]}};
+const saveChats=c=>localStorage.setItem('rk-chats',JSON.stringify(c));
+const loadProjects=()=>{try{return JSON.parse(localStorage.getItem('rk-projects')||'[]')}catch(e){return[]}};
+let curChat=localStorage.getItem('rk-current-chat')||null,recording=false,projFilter=null;
+function ensureChat(){let c=loadChats();let cur=c.find(x=>x.id===curChat);
+ if(!cur){cur={id:'c'+Date.now(),title:'Neuer Chat',projectId:projFilter||null,msgs:[],updated:Date.now()};c.unshift(cur);curChat=cur.id;localStorage.setItem('rk-current-chat',curChat);saveChats(c)}return cur}
+const _bub=bub;
+bub=function(who,text,img){const d=_bub(who,text,img);
+ if(recording&&text&&text!=='…'&&!text.startsWith('⚠️')){const cur=ensureChat();let c=loadChats();const ch=c.find(x=>x.id===cur.id);
+  ch.msgs.push({role:who==='me'?'user':'assistant',content:img?text+' [Bild]':text});ch.updated=Date.now();
+  if(who==='me'&&ch.title==='Neuer Chat')ch.title=text.slice(0,42);
+  saveChats(c)}
+ return d};
+const _send=send;
+send=async function(){recording=true;try{await _send()}finally{recording=false}};
+function renderChat(ch){$('log').innerHTML='';history=ch.msgs.slice(-8).map(m=>({role:m.role,content:m.content}));
+ const r=recording;recording=false;ch.msgs.forEach(m=>_bub(m.role==='user'?'me':'ai',m.content));recording=r;
+ window.scrollTo({top:document.body.scrollHeight})}
+function newChat(){curChat=null;localStorage.removeItem('rk-current-chat');ensureChat();history=[];$('log').innerHTML='';
+ const d=$('chatsDlg');if(d.open)d.close();bub('ai','Neuer Chat. Womit kann ich helfen?')}
+clearChat=function(){if(!confirm('Diesen Chat wirklich löschen?'))return;
+ saveChats(loadChats().filter(x=>x.id!==curChat));curChat=null;localStorage.removeItem('rk-current-chat');
+ history=[];$('log').innerHTML='';bub('ai','Chat gelöscht. Womit kann ich helfen?')};
+function openChats(){renderChats();$('chatsDlg').showModal()}
+function renderChats(){const ps=loadProjects(),cs=loadChats();
+ $('projList').innerHTML=ps.length?ps.map(p=>`<div class="projRow" onclick="projFilter='${p.id}';renderChats()"><b>📁 ${p.name}</b><span>${cs.filter(c=>c.projectId===p.id).length} Chats ›</span></div>`).join('')
+  :'<p class="note">Noch keine Projekte. Erstelle dein erstes Projekt.</p>';
+ const list=projFilter?cs.filter(c=>c.projectId===projFilter):cs;
+ $('chatList').innerHTML=(projFilter?'<button class="ghost" onclick="projFilter=null;renderChats()">← Alle Chats</button>':'')+
+  (list.length?list.map(c=>`<div class="chatRow"><div class="t" onclick="openChat('${c.id}')"><b>${c.title}</b><small>${new Date(c.updated).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})} · ${c.msgs.length} Nachrichten</small></div>
+   <select onchange="setChatProject('${c.id}',this.value)"><option value="">Ohne Projekt</option>${ps.map(p=>`<option value="${p.id}" ${c.projectId===p.id?'selected':''}>${p.name}</option>`).join('')}</select>
+   <button class="del" onclick="deleteChat('${c.id}')" title="Löschen">🗑</button></div>`).join('')
+  :'<p class="note">Noch keine Chats.</p>')}
+function openChat(id){const ch=loadChats().find(x=>x.id===id);if(!ch)return;curChat=id;localStorage.setItem('rk-current-chat',id);
+ $('chatsDlg').close();renderChat(ch)}
+function deleteChat(id){if(!confirm('Diesen Chat wirklich löschen?'))return;saveChats(loadChats().filter(x=>x.id!==id));
+ if(curChat===id){curChat=null;localStorage.removeItem('rk-current-chat');history=[];$('log').innerHTML=''}renderChats()}
+function newProject(){const name=prompt('Name des Projekts:');if(!name||!name.trim())return;
+ const ps=loadProjects();ps.push({id:'p'+Date.now(),name:name.trim()});localStorage.setItem('rk-projects',JSON.stringify(ps));renderChats()}
+function setChatProject(id,pid){const c=loadChats();const ch=c.find(x=>x.id===id);if(ch){ch.projectId=pid||null;saveChats(c)}renderChats()}
+/* برگرداندن چت فعلی بعد از بستن و بازکردن */
+(function(){const ch=loadChats().find(x=>x.id===curChat);if(ch&&ch.msgs.length)renderChat(ch)})();
 </script></body></html>
