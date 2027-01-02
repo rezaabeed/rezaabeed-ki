@@ -239,7 +239,8 @@ body.rk-dark .projRow{background:rgba(255,255,255,.08)}
 <button class="primary" onclick="newChat()">＋ Neuer Chat</button>
 <h3>📁 Projekte</h3><div id="projList"></div>
 <button class="ghost" onclick="newProject()">＋ Projekt erstellen</button>
-<h3>💬 Letzte Chats</h3><div id="chatList"></div>
+<h3>💬 Letzte Chats</h3><input id="rk-search" type="search" placeholder="🔎 Chat suchen …" oninput="renderChats()" style="width:100%;margin-bottom:8px"><div id="chatList"></div>
+<button class="ghost" onclick="exportChat()">⬇️ Diesen Chat als Datei speichern</button>
 <button class="ghost" onclick="document.getElementById('chatsDlg').close()">Schließen</button></dialog>
 <script>
 const MODES=[['chat','💬 Chat'],['code','</> Code'],['bild','🖼 Bild'],['datei','📄 Datei'],['trading','📈 Trading'],['fussball','⚽ Fußball'],['news','📰 Nachrichten']];
@@ -506,4 +507,53 @@ function newProject(){const name=prompt('Name des Projekts:');if(!name||!name.tr
 function setChatProject(id,pid){const c=loadChats();const ch=c.find(x=>x.id===id);if(ch){ch.projectId=pid||null;saveChats(c)}renderChats()}
 /* برگرداندن چت فعلی بعد از بستن و بازکردن */
 (function(){const ch=loadChats().find(x=>x.id===curChat);if(ch&&ch.msgs.length)renderChat(ch)})();
+</script><script>
+/* بقیه امکانات: جست‌وجو، سنجاق، خروجی چت، PDF/ZIP، سرعت مدل‌ها (2027-01-02) */
+const _renderChats=renderChats;
+renderChats=function(){_renderChats();const q=($('rk-search')||{}).value;
+ if(q&&q.trim()){const t=q.trim().toLowerCase();
+  document.querySelectorAll('#chatList .chatRow').forEach(r=>{if(!r.innerText.toLowerCase().includes(t))r.style.display='none'})}
+ document.querySelectorAll('#chatList .chatRow').forEach(r=>{const del=r.querySelector('.del');if(!del||r.querySelector('.pin'))return;
+  const id=(del.getAttribute('onclick')||'').match(/'([^']+)'/)[1];const ch=loadChats().find(x=>x.id===id);
+  const b=document.createElement('button');b.className='del pin';b.title='Anheften';b.textContent=ch&&ch.pinned?'📌':'📍';
+  b.onclick=()=>{const c=loadChats();const x=c.find(y=>y.id===id);x.pinned=!x.pinned;
+   c.sort((a,b2)=>(b2.pinned?1:0)-(a.pinned?1:0)||b2.updated-a.updated);saveChats(c);renderChats()};
+  r.insertBefore(b,del)})};
+function exportChat(){const ch=loadChats().find(x=>x.id===curChat);
+ if(!ch||!ch.msgs.length){bub('ai','Kein Chat zum Speichern.');return}
+ const txt=ch.title+'\n'+new Date(ch.updated).toLocaleString('de-DE')+'\n\n'+ch.msgs.map(m=>(m.role==='user'?'Rezaabeed: ':'Rezaabeed KI: ')+m.content).join('\n\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
+ a.download='rezaabeed-ki-chat.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+/* سرعت هر مدل در تست */
+const _testAll=testAll;
+testAll=async function(){const out=$('testOut');out.textContent='Teste …';const k=keys();let lines=[];
+ for(const p of PROVIDERS){if(!k[p.id]&&p.id!=='pollinations'){lines.push('⚪ '+p.name+': kein Schlüssel');out.textContent=lines.join('\n');continue}
+  const t0=performance.now();
+  try{const a=await callProvider(p,k[p.id]||'free',[{role:'user',content:'Sage nur: OK'}]);
+   lines.push('✅ '+p.name+': '+Math.round(performance.now()-t0)+' ms · '+(a||'').slice(0,20))}
+  catch(e){lines.push('❌ '+p.name+': '+e.message)}
+  out.textContent=lines.join('\n')}};
+/* PDF و ZIP */
+function loadLib(src){return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+const _fileChange=$('file').onchange;
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{
+  if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){
+   bub('ai','📄 PDF wird gelesen …');
+   if(!window.pdfjsLib){await loadLib('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+   const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let txt='';
+   for(let i=1;i<=Math.min(pdf.numPages,30);i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();
+    txt+=tc.items.map(x=>x.str).join(' ')+'\n'}
+   attach={type:'text',data:txt.slice(0,60000),name:f.name};bub('me','📄 '+f.name+' ('+pdf.numPages+' Seiten)');return}
+  if(/\.zip$/i.test(f.name)){
+   bub('ai','🗜 ZIP wird gelesen …');
+   if(!window.JSZip)await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+   const zip=await JSZip.loadAsync(f);let txt='Dateien im ZIP:\n'+Object.keys(zip.files).join('\n')+'\n\n';
+   for(const name of Object.keys(zip.files)){const file=zip.files[name];
+    if(!file.dir&&/\.(txt|md|html|js|css|json|py|csv)$/i.test(name)&&txt.length<55000)
+     txt+='--- '+name+' ---\n'+(await file.async('string')).slice(0,12000)+'\n'}
+   attach={type:'text',data:txt.slice(0,60000),name:f.name};bub('me','🗜 '+f.name);return}
+ }catch(err){bub('ai','⚠️ Datei konnte nicht gelesen werden: '+err.message);return}
+ _fileChange(e)};
 </script></body></html>
